@@ -385,6 +385,7 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
 .med-sec.sub{margin-left:22px;border-left:3px solid rgba(45,212,191,.45)}
 .med-sec-cat small{display:block;margin-top:4px;line-height:1.45}
 .med-nota{font-size:13px;color:var(--txt-dim);margin:10px 0 8px}
+.grid-fecha{display:grid;grid-template-columns:2fr .8fr 1.4fr 1fr;gap:20px 22px}@media(max-width:680px){.grid-fecha{grid-template-columns:1fr 1fr}}
 
 /* ===== Ajuste a pantalla (intro) ===== */
 #intro{justify-content:center;padding:max(12px,2.5vh) 20px max(12px,2.5vh)}
@@ -694,10 +695,11 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
       </div>
 
       <div class="section-rule"><span>Lugar y fecha</span></div>
-      <div class="grid-3">
+      <div class="grid-fecha">
         <div class="field"><label>Ciudad</label><input id="ciudad" value=""></div>
-        <div class="field"><label>Día</label><input id="dia" inputmode="numeric"></div>
+        <div class="field"><label>Día</label><input id="dia" inputmode="numeric" maxlength="2"></div>
         <div class="field"><label>Mes</label><input id="mes"></div>
+        <div class="field"><label>Año</label><input id="anio" inputmode="numeric" maxlength="4"></div>
       </div>
 
       <div class="section-rule"><span>Firma</span></div>
@@ -1109,8 +1111,8 @@ function paint(){
   document.querySelectorAll('.step').forEach(s=>{const n=+s.dataset.s;s.classList.toggle('active',n===cur);s.classList.toggle('done',n<cur);});
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function goto(n){cur=n;paint();if(cur===4)setTimeout(initPads,100);}
-function next(from){if(from===1&&!validate1())return;cur=from+1;paint();if(cur===4)setTimeout(initPads,100);}
+function goto(n){cur=n;paint();if(n===4)precargarFecha();if(cur===4)setTimeout(initPads,100);}
+function next(from){if(from===1&&!validate1())return;cur=from+1;paint();if(cur===4)precargarFecha();if(cur===4)setTimeout(initPads,100);}
 function validate1(){
   let ok=true;
   ['apellido','nombre','dni','domicilio','localidad','tel','inscribir','sexo'].forEach(id=>{
@@ -1157,6 +1159,10 @@ function toggleFirma(){
   document.getElementById('firmaPapelMsg').style.display=modo==='papel'?'block':'none';
 }
 
+function precargarFecha(){const d=new Date(),M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const s=(id,v)=>{const e=document.getElementById(id);if(e&&!e.value.trim())e.value=v;};
+  s('dia',String(d.getDate()));s('mes',M[d.getMonth()]);s('anio',String(d.getFullYear()));
+  const loc=document.getElementById('localidad');s('ciudad',(loc&&loc.value.trim())||(DIV&&DIV.ciudad)||'');}
 /* RECOLECTAR */
 function collectRows(type){
   const out=[];const inputs=document.querySelectorAll(`[data-r="${type}"]`);
@@ -1183,7 +1189,7 @@ function collect(){
     padresJuntos:g('padresJuntos'),padres:collectRows('padres'),
     conyuge:collectRows('conyuge'),viveConEllos:g('viveConEllos'),hermanos:collectRows('hermanos'),
     declaraAntec:g('declaraAntec'),declaraProceso:g('declaraProceso'),
-    ciudad:g('ciudad'),dia:g('dia'),mes:g('mes'),anio:new Date().getFullYear().toString().slice(2),
+    ciudad:g('ciudad'),dia:g('dia'),mes:g('mes'),anio:(g('anio')||String(new Date().getFullYear())),
     photo:photoData,
     // médica
     med:MED_SECCIONES.map(s=>({k:s.k,cat:s.cat,val:medState[s.k]?medState[s.k].val:null,det:medState[s.k]?medState[s.k].det:''})),
@@ -1223,7 +1229,9 @@ async function submitAll(){
     btn.disabled=false;btn.textContent='✔ Confirmar inscripción';
     if(m.includes('DUPLICADO')){toast('Ya existe una inscripción con ese DNI este año. Consultá tu estado o comunicate con tu División Reclutamiento.',true);return;}
     if(m.includes('FALTA_DATOS')){toast('Revisá apellido, nombre y DNI en el paso 1.',true);goto(1);return;}
-    toast('No se pudo enviar la inscripción. Revisá tu conexión e intentá de nuevo.',true);return;
+    console.error('ing_inscribir',e);
+    const red=/fetch|network|Failed|timeout/i.test(m);
+    toast(red?'No se pudo enviar la inscripción: sin conexión. Revisá internet e intentá de nuevo.':'No se pudo enviar la inscripción. Detalle para la División: '+m.slice(0,160),true);return;
   }
   const anio=new Date().getFullYear(), base=`${DIV.id}/${anio}/${dni}/`;
   try{ if(photoData) await sb.storage.from('ingreso-archivos').upload(base+'foto.jpg',dataUrlBlob(photoData),{contentType:'image/jpeg'}); }catch(e){console.warn(e);}
