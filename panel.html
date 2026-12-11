@@ -167,6 +167,7 @@ html[data-theme="light"] .cfg-card{background:#ffffff}
 .tab{background:var(--glass);border:1px solid var(--glass-bd);color:var(--txt-dim);padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
 .tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 /* ===== INGRESO PANEL ===== */
+.btn.wa{background:#25d366;color:#05301a;border:none;font-weight:700}.btn.wa:hover{filter:brightness(1.07)}
 .theme-fab{position:fixed;top:16px;right:16px;z-index:200;width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-bd);background:var(--glass);font-size:19px;cursor:pointer;box-shadow:0 6px 18px var(--shadow)}
 
 .stage3{position:relative;width:clamp(92px,26vw,170px);aspect-ratio:1;perspective:700px;animation:flota 7s ease-in-out infinite}
@@ -767,7 +768,8 @@ function turnoBox(p,t,v,ph){return `<div class="turno-box"><h4>${t}</h4>
   <div class="field" style="margin-bottom:10px"><label>Fecha</label><input id="${p}Fecha" type="date" value="${esc(v.fecha||'')}"></div>
   <div class="field" style="margin-bottom:10px"><label>Hora</label><input id="${p}Hora" type="time" value="${esc(v.hora||'')}"></div>
   <div class="field" style="margin-bottom:10px"><label>Lugar</label><input id="${p}Lugar" value="${esc(v.lugar||'')}" placeholder="${ph}"></div>
-  <div class="field"><label>Nota</label><input id="${p}Nota" value="${esc(v.nota||'')}" placeholder="Ej: presentarse en ayunas"></div></div>`;}
+  <div class="field"><label>Nota</label><input id="${p}Nota" value="${esc(v.nota||'')}" placeholder="Ej: presentarse en ayunas"></div>
+  ${telPostulante(MOD&&MOD.r)?`<button type="button" class="btn wa sm" style="width:100%;margin-top:12px" onclick="avisarWhatsApp('${p}')">📱 Enviar este turno por WhatsApp</button>`:''}</div>`;}
 function closeModal(){$('modal').style.display='none';}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 
@@ -809,6 +811,40 @@ async function imprimir(tipo){
     const b=new Blob([bytes],{type:'application/pdf'}),u=URL.createObjectURL(b);
     if(w&&!w.closed)w.location.href=u;else plDescargar(bytes,`${r.apellido}_${r.dni}_${tipo}.pdf`.replace(/\s+/g,''));
   }catch(e){console.error(e);if(w)try{w.close();}catch(_){}toast('No se pudo generar el PDF: '+e.message,true);}
+}
+
+
+/* ════ WHATSAPP (abre el chat del postulante con el turno escrito) ════ */
+function telPostulante(r){if(!r)return '';return r.telefono||(r.datos&&r.datos.tel)||'';}
+function waNumero(t){ // número argentino → formato internacional para WhatsApp (549 + área + número)
+  let d=String(t||'').replace(/\D/g,'');
+  if(d.startsWith('00'))d=d.slice(2);
+  if(d.startsWith('549'))d=d.slice(3);else if(d.startsWith('54'))d=d.slice(2);
+  d=d.replace(/^0+/,'');
+  if(d.length===12){for(const a of [2,3,4]){if(d.substr(a,2)==='15'){d=d.slice(0,a)+d.slice(a+2);break;}}}
+  return d.length===10?'549'+d:'';
+}
+function textoTurnoWA(r,tipo,x){
+  const dv=DIVS.find(v=>v.id===r.division_id)||{};
+  const f=x.fecha?x.fecha.split('-').reverse().join('/'):'a confirmar';
+  const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const dia=x.fecha?dias[new Date(x.fecha+'T12:00:00').getDay()]+' ':'';
+  return `*Policía de la Provincia del Neuquén — INGRESO*\n${dv.nombre||'División Reclutamiento'}\n\nHola ${r.nombre} ${r.apellido}. Le informamos su *${tipo}* (inscripción N° ${r.codigo}):\n\n📅 Fecha: *${dia}${f}*\n🕐 Hora: *${x.hora||'a confirmar'}*\n📍 Lugar: *${x.lugar||'a confirmar'}*`+(x.nota?`\n📝 Indicaciones: ${x.nota}`:'')+`\n\nPresentarse con DNI. Puede consultar su estado con su DNI y su número de inscripción en:\n${linkPublico(r.division_id)}`+(dv.telefono?`\n\nConsultas: ${dv.telefono}`:'');
+}
+async function avisarWhatsApp(p){
+  const r=MOD&&MOD.r;if(!r)return;
+  const g=k=>($(k)?$(k).value.trim():'');
+  const x={fecha:g(p+'Fecha'),hora:g(p+'Hora'),lugar:g(p+'Lugar'),nota:g(p+'Nota')};
+  const tipo=p==='tm'?'turno para el examen médico policial':'turno para la evaluación psicológica';
+  if(!x.fecha||!x.hora){toast('Completá la fecha y la hora del turno antes de enviarlo',true);return;}
+  const num=waNumero(telPostulante(r));
+  if(!num){toast('El teléfono cargado ('+(telPostulante(r)||'vacío')+') no parece un celular válido. Corregilo y volvé a intentar.',true);return;}
+  const w=window.open('','_blank');
+  if(!await guardarGestion(r.id,true)){if(w)w.close();return;}
+  const url='https://wa.me/'+num+'?text='+encodeURIComponent(textoTurnoWA(r,tipo,x));
+  if(w&&!w.closed)w.location.href=url;else location.href=url;
+  try{await sb.rpc('ing_registrar_aviso',{p_id:r.id,p_detalle:'WhatsApp a '+telPostulante(r)+': '+(p==='tm'?'turno médico':'turno psicológico')+' '+x.fecha.split('-').reverse().join('/')+' '+x.hora,p_por:localStorage.getItem('ingreso_por')||''});}catch(e){}
+  toast('📱 Se abrió WhatsApp con el mensaje listo: tocá Enviar');
 }
 
 /* ════ EMAIL (envío automático con la cuenta de Google de la administración) ════ */
