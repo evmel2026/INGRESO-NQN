@@ -1,0 +1,20 @@
+INGRESO · Policía del Neuquén — versión 1.1.0
+Desarrollado por MLF · Secretaría Académica DCFyCCCO
+
+ACTUALIZAR DESDE LA 1.0.x
+1) SUPABASE: SQL Editor > New query > pegar TODO ingreso-actualizacion-1.3.sql > Run
+   (códigos nuevos CCO-0001 / ZAP-0001 / NQN-0001 / JUN-0001 y correo automático)
+2) GITHUB (repositorio INGRESO-NQN) > Add file > Upload files:
+   index.html, panel.html, planillas.js (NUEVO), sw.js
+   No tocar config.js, los manifiestos ni los íconos.
+3) Recargar las páginas con Ctrl+F5.
+4) Correo automático: Panel > ⚙️ Configuración > "Correo automático" (pasos en pantalla).
+
+INSTALACIÓN DESDE CERO
+- Supabase: ingreso-setup.sql, después 1.1, permisos 1.1.1, 1.2 y 1.3 (en ese orden).
+- GitHub: subir todos los archivos de esta carpeta (menos los .sql).
+- Abrir panel.html, pegar Project URL y publishable key > se descarga config.js > subirlo.
+
+INGRESO AL PANEL
+- Divisiones: usuario corto (neuquen, cutralco, zapala, junin) + contraseña
+- Administradora: correo completo + contraseña

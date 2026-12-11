@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>INGRESO · Policía del Neuquén</title>
-<meta name="version" content="1.0.0">
+<meta name="version" content="1.1.0">
 <meta name="description" content="Información de las escuelas de formación e inscripción digital de postulantes · Policía de la Provincia del Neuquén">
 <meta property="og:title" content="INGRESO · Policía del Neuquén">
 <meta property="og:description" content="Conocé las carreras e inscribite en forma digital.">
@@ -19,7 +19,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="INGRESO">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
   /* ── TEMA OSCURO (por defecto) ── */
@@ -383,6 +382,9 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
 .div-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(45,212,191,.12);border:1px solid var(--glass-bd);color:var(--txt)}
 .div-box{margin-bottom:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--glass-bd);background:rgba(45,212,191,.08);font-size:14px;line-height:1.5}
 .div-box b{color:var(--cyan)}
+.med-sec.sub{margin-left:22px;border-left:3px solid rgba(45,212,191,.45)}
+.med-sec-cat small{display:block;margin-top:4px;line-height:1.45}
+.med-nota{font-size:13px;color:var(--txt-dim);margin:10px 0 8px}
 
 /* ===== Ajuste a pantalla (intro) ===== */
 #intro{justify-content:center;padding:max(12px,2.5vh) 20px max(12px,2.5vh)}
@@ -640,22 +642,30 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
   <div class="card">
     <div class="card-h"><span class="tag">Acta · Decl. Jurada Médica</span><h2>Antecedentes de salud</h2></div>
     <div class="card-b">
-      <p style="color:var(--txt-dim);margin-bottom:16px">Marcá SÍ/NO en cada categoría. Si marcás SÍ, especificá cuáles. Leé con atención: tiene carácter de declaración jurada.</p>
+      <p style="color:var(--txt-dim);margin-bottom:16px"><b>A continuación, lea detalladamente, marque y especifique las enfermedades que usted padece o ha padecido.</b> Marcá SÍ o NO en cada punto; si marcás SÍ, especificá cuál/es. Es el mismo contenido del Acta de Declaración Jurada Médica y tiene carácter de declaración jurada.</p>
       <div id="medSecciones"></div>
 
-      <div class="section-rule"><span>Q) Adicciones</span></div>
+      <div class="section-rule"><span>Q) Antecedentes de adicciones</span></div>
       <div id="medAdicciones"></div>
+      <p class="med-nota">*Aclarar si están inscriptos en REPROCAM, motivo del mismo y/o diagnóstico, médico tratante.-</p>
+      <div class="grid">
+        <div class="field"><label>REPROCAM: motivo</label><input id="medReprocam" placeholder="Si no corresponde, dejar vacío"></div>
+        <div class="field"><label>Diagnóstico</label><input id="medDiagnostico"></div>
+        <div class="field"><label>Médico</label><input id="medMedico"></div>
+        <div class="field"><label>Matrícula N°</label><input id="medMatricula"></div>
+      </div>
 
-      <div class="section-rule"><span>R) Cirugías</span></div>
+      <div class="section-rule"><span>R) Antecedentes de cirugías</span></div>
       <div id="medCirugias"></div>
 
-      <div class="section-rule"><span>Datos del médico (si corresponde)</span></div>
+      <div class="section-rule"><span>T) Tatuajes o piercings</span></div>
+      <p class="med-nota">Marque el área y describa tamaño y significado.</p>
       <div class="grid">
-        <div class="field"><label>Diagnóstico (si aplica)</label><input id="medDiagnostico"></div>
-        <div class="field"><label>Médico tratante</label><input id="medMedico"></div>
-        <div class="field"><label>Matrícula N°</label><input id="medMatricula"></div>
-        <div class="field"><label>¿Inscripto en REPROCAM? (motivo)</label><input id="medReprocam"></div>
-      </div>
+          <div class="field"><label>¿Tiene tatuajes o piercings?</label><select id="tatuTiene" onchange="document.getElementById('tatuDetalleWrap').style.display=this.value==='si'?'block':'none'"><option value="no">NO</option><option value="si">SÍ</option></select></div>
+        </div>
+        <div id="tatuDetalleWrap" style="display:none;margin-top:14px">
+          <div class="field"><label>Área del cuerpo, tamaño y significado</label><textarea id="tatuDetalle" placeholder="Ej: antebrazo izquierdo, 5cm, nombre de familiar"></textarea></div>
+        </div>
     </div>
   </div>
   <div class="navbar"><button class="btn ghost" onclick="goto(2)">← Volver</button><button class="btn primary" onclick="next(3)">Siguiente →</button></div>
@@ -715,12 +725,12 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
       <h2>Inscripción registrada</h2>
       <p style="color:var(--txt-dim)"><b>Guardá tu código</b>: con él y tu DNI vas a poder consultar tu estado y tus turnos en la pestaña «Mi estado y turnos». Podés descargar tus planillas; la División Reclutamiento también las tiene para imprimir.</p>
       <div class="div-box" id="divFin" style="text-align:left;margin:16px auto 0;max-width:520px"></div>
-      <div class="code-box" id="codeOut">—</div>
+      <div style="font-size:12px;letter-spacing:2px;color:var(--txt-dim);margin-top:16px;text-transform:uppercase">Tu número de inscripción</div><div class="code-box" id="codeOut" style="margin-top:6px">—</div>
       <p style="font-size:13px" id="cloudState"></p>
       <div class="dl-grid">
         <div class="dl-card"><h4>Ficha de Inscripción</h4><p>Planilla completa de 2 páginas con declaración jurada.</p><button class="btn primary" style="width:100%" onclick="genPDF('ficha')">⬇ Descargar</button></div>
         <div class="dl-card"><h4>Solicitud de Antecedentes</h4><p>Autorización para recabar antecedentes (Art. 51°).</p><button class="btn primary" style="width:100%" onclick="genPDF('antecedentes')">⬇ Descargar</button></div>
-        <div class="dl-card"><h4>Declaración Jurada Médica</h4><p>Acta médica completa (secciones A–T) con firma.</p><button class="btn primary" style="width:100%" onclick="genPDF('medica')">⬇ Descargar</button></div>
+        <div class="dl-card"><h4>Declaración Jurada Médica</h4><p>Acta de 4 hojas (secciones A a T) con firma.</p><button class="btn primary" style="width:100%" onclick="genPDF('medica')">⬇ Descargar</button></div>
         <div class="dl-card" style="border-color:var(--gold);background:rgba(45,212,191,.08)"><h4>Todo junto</h4><p>Las tres planillas en un solo PDF.</p><button class="btn gold" style="width:100%" onclick="genPDF('todo')">⬇ Descargar todo</button></div>
       </div>
       <div style="margin-top:28px"><button class="btn ghost" onclick="location.reload()">Volver al inicio</button></div>
@@ -785,14 +795,8 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
           </div>
         </div>
 
-        <div class="section-rule"><span>Tu declaración</span></div>
-        <p style="color:var(--txt-dim);margin-bottom:14px">Esta información se incluye en tu Declaración Jurada Médica (sección Tatuajes y Piercings).</p>
-        <div class="grid">
-          <div class="field"><label>¿Tenés tatuajes o piercings?</label><select id="tatuTiene" onchange="document.getElementById('tatuDetalleWrap').style.display=this.value==='si'?'block':'none'"><option value="no">NO</option><option value="si">SÍ</option></select></div>
-        </div>
-        <div id="tatuDetalleWrap" style="display:none;margin-top:14px">
-          <div class="field"><label>Indicá área, tamaño y significado</label><textarea id="tatuDetalle" placeholder="Ej: antebrazo izquierdo, 5cm, nombre de familiar"></textarea></div>
-        </div>
+        <p style="color:var(--txt-dim);margin-top:6px">Tus tatuajes o piercings se declaran en el paso 3 de la inscripción (sección T de la Declaración Jurada Médica).</p>
+        
       </div>
     </div>
   </main>
@@ -804,10 +808,10 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
     <section class="panel show">
       <div class="card"><div class="card-b">
         <div class="card-h"><span class="tag">Seguimiento</span><h2>Consultá tu estado y turnos</h2></div>
-        <p style="color:var(--txt-dim);margin-bottom:18px">Ingresá tu <b>DNI</b> y el <b>código</b> de inscripción (por ejemplo, IN-2026-ZAP-7KQ2M) que recibiste al inscribirte.</p>
+        <p style="color:var(--txt-dim);margin-bottom:18px">Ingresá tu <b>DNI</b> y el <b>código</b> de inscripción (por ejemplo, CCO-0001) que recibiste al inscribirte.</p>
         <div class="grid">
           <div class="field"><label>DNI</label><input id="estDni" inputmode="numeric" placeholder="Sin puntos"></div>
-          <div class="field"><label>Código de inscripción</label><input id="estCode" placeholder="IN-2026-ZAP-7KQ2M" style="text-transform:uppercase"></div>
+          <div class="field"><label>Código de inscripción</label><input id="estCode" placeholder="Ej: CCO-0001" style="text-transform:uppercase"></div>
         </div>
         <button class="btn gold" onclick="consultarEstado()" id="estBtn" style="margin-top:6px">🔎 Consultar</button>
         <div id="estResult" style="margin-top:22px"></div>
@@ -816,7 +820,7 @@ html[data-theme="light"] .top .sub{color:#0b5d57;font-weight:600}
   </main>
 </div>
 
-<footer class="ft">INGRESO · Policía de la Provincia del Neuquén · División Reclutamiento y Selección<br><span style="opacity:.85">Desarrollado por MLF · Secretaría Académica DCFyCCCO · v1.0.0</span></footer>
+<footer class="ft">INGRESO · Policía de la Provincia del Neuquén · División Reclutamiento y Selección<br><span style="opacity:.85">Desarrollado por MLF · Secretaría Académica DCFyCCCO · v1.1.0</span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -843,25 +847,26 @@ syncThemeIcon();
 
 /* ════ SECCIONES DECLARACIÓN JURADA MÉDICA (A–T) ════ */
 const MED_SECCIONES=[
- {k:'A1',cat:'A) Antecedentes psicológicos/psiquiátricos — FAMILIARES',det:'Esquizofrenia, trastorno bipolar, depresión crónica/melancólica, autoagresión o intentos de suicidio, alcoholismo.'},
- {k:'A2',cat:'A) Antecedentes psicológicos/psiquiátricos — PERSONALES',det:'Internaciones psiquiátricas, alcoholismo, drogadicción, autoagresión/intentos de suicidio, depresión crónica, ansiedad, angustia, TOC, fobias, crisis de pánico, trastornos psicóticos, trastornos alimentarios (anorexia/bulimia).'},
- {k:'A3',cat:'A) ¿Está o estuvo en tratamiento con psicofármacos?',det:'Indicar medicamentos suministrados.',soloDetalle:true},
- {k:'B',cat:'B) Enfermedades neurológicas',det:'Síndrome de Tourette, mareos, temblores, desmayos, convulsiones, epilepsia, traumatismo craneoencefálico, desorientación, pérdida de memoria, parálisis, cefaleas/migrañas con intolerancia a ruidos y luz.'},
- {k:'C',cat:'C) Trastornos/patologías en la VISIÓN',det:'Miopía, astigmatismo, daltonismo, estrabismo, glaucoma, conjuntivitis herpética, ojo seco, escotomas, uso de anteojos/lentes de contacto, cirugía refractaria, cirugía por cataratas.'},
- {k:'D',cat:'D) Trastornos/patologías en la AUDICIÓN',det:'Otitis a repetición, enfermedades congénitas, otoesclerosis, hipoacusias, pérdida del equilibrio (vértigo), acúfenos/zumbidos.'},
- {k:'E',cat:'E) Enfermedades de la SANGRE',det:'Anemia (tipo y tratamiento), trastornos de coagulación, leucemia/linfoma Hodgkin, púrpura trombocitopénica idiopática.'},
- {k:'F',cat:'F) Enfermedad CARDIOVASCULAR',det:'Taquicardia, palpitaciones, arritmias, hipertensión/hipotensión, edema en miembros inferiores, infarto de miocardio, várices.'},
- {k:'G',cat:'G) Enfermedades RESPIRATORIAS',det:'Rinitis, broncoespasmo, asma, uso de CPAP, secuela de COVID. ¿Utiliza PAF/inhalador? Frecuencia.'},
- {k:'H',cat:'H) Enfermedades DIGESTIVAS',det:'Esofagitis, gastritis, duodenitis, colon irritable, diarrea crónica, malabsorción (Crohn, celiaquía, colitis), divertículos, litiasis biliar, pancreatitis, hepatitis, trasplante hepático, cáncer de intestino, hígado graso.'},
- {k:'I',cat:'I) Enfermedades URINARIAS',det:'Infecciones urinarias, cálculos renales, insuficiencia renal, diálisis, trasplante renal, uretritis, incontinencia, prostatitis, torsión de testículo, varicocele.'},
- {k:'J',cat:'J) Enfermedades GINECOLÓGICAS',det:'Dismenorrea, metrorragias, quiste de ovario, endometriosis, miomatosis, embarazos, parto/cesárea, complicaciones.'},
- {k:'K',cat:'K) Enfermedades OSTEOMUSCULARES',det:'Malformaciones congénitas, discopatías (hernia de disco), pie plano/cavo, escoliosis, fracturas, luxaciones, esguinces.'},
- {k:'L',cat:'L) Enfermedades METABÓLICAS/ENDOCRINAS',det:'Desnutrición, bajo peso, sobrepeso, obesidad, colesterol/ácido úrico elevado, adenoma de hipófisis, tiroides, paratiroidismo, hipo/hipercalcemia, diabetes, poliquistosis ovárica.'},
- {k:'M',cat:'M) Enfermedades DERMATOLÓGICAS',det:'Psoriasis, dermatitis, vitíligo, nevus con cambios, micosis, acné maligno, rosácea.'},
- {k:'N',cat:'N) ALERGIAS',det:'Medicamentos, alimentarias, insectos, otras.'},
- {k:'O',cat:'O) Malformaciones CONGÉNITAS',det:'Labio leporino, paladar hendido/ojival, dedos supernumerarios, cardiopatías, otras.'},
- {k:'P',cat:'P) Antecedentes ODONTOLÓGICOS',det:'Ortodoncia, placa de relajación, prótesis, perno corona, caries.'},
- {k:'S',cat:'S) Accidentes laborales (ART o judicializado)',det:'Enfermedades profesionales, diagnóstico, tratamiento, incapacidad y porcentaje otorgado.'}
+ {k:'A1',cat:'A) ANTECEDENTES PSICOLÓGICOS/PSIQUIÁTRICOS — *Antecedentes Familiares',det:'ESQUIZOFRENIA – TRASTORNO DE ÁNIMO BIPOLAR – DEPRESIÓN CRÓNICA Y/O MELANCÓLICA – AUTOAGRESIÓN O INTENTOS DE SUICIDIO – ALCOHOLISMO.'},
+ {k:'A2',cat:'A) ANTECEDENTES PSICOLÓGICOS/PSIQUIÁTRICOS — *Antecedentes Personales',det:'INTERNACIONES POR TRASTORNOS PSIQUIÁTRICOS, INDICAR PATOLOGÍA: ALCOHOLISMO – DROGADICCIÓN – AUTOAGRESIÓN O INTENTOS DE SUICIDIO – DEPRESIÓN CRÓNICA – ANSIEDAD – ANGUSTIA: TOC (TRASTORNO OBSESIVO COMPULSIVO) – FOBIAS – CRISIS DE PÁNICO – TRASTORNOS PSICÓTICOS – TRASTORNOS ALIMENTARIOS (ANOREXIA / BULIMIA).-'},
+ {k:'A3',cat:'-¿ESTÁ O ESTUVO REALIZANDO TRATAMIENTO CON PSICOFÁRMACOS?',det:'Si la respuesta es SÍ: INDICAR MEDICAMENTOS SUMINISTRADOS.',ph:'Medicamentos suministrados',sub:true},
+ {k:'B',cat:'B) ENFERMEDADES NEUROLÓGICAS',det:'SÍNDROME DE TOURETTE (Tics: movimientos involuntarios más emisión de sonidos) – MAREOS – TEMBLORES – DESMAYOS – CONVULSIONES – EPILEPSIA – ANTECEDENTES DE TRAUMATISMO CRANEOENCEFÁLICO CON O SIN PÉRDIDA DEL CONOCIMIENTO – DESORIENTACIÓN TEMPOROESPACIAL – PÉRDIDA DE MEMORIA – PARÁLISIS – CEFALEAS/MIGRAÑAS CON INTOLERANCIA A LOS RUIDOS Y LA LUZ.'},
+ {k:'C',cat:'C) ANTECEDENTES DE TRASTORNOS Y/O PATOLOGÍAS EN LA VISIÓN',det:'MIOPÍA – ASTIGMATISMO – DALTONISMO O DISCROMATOPSIA (Trastorno de los colores) – ESTRABISMO OCULAR – GLAUCOMA (Aumento de la Presión Ocular) – CONJUNTIVITIS HERPÉTICA – OJO SECO – VISIÓN CON ESCOTOMAS (Visión con manchas negras o como moscas volantes) – USO DE CORRECCIÓN AÉREA (Anteojos) O LENTES DE CONTACTO – CIRUGÍA REFRACTARIA CON O SIN LENTE INTRAOCULAR – CIRUGÍA POR CATARATAS.'},
+ {k:'D',cat:'D) ANTECEDENTES DE TRASTORNOS Y/O PATOLOGÍAS EN LA AUDICIÓN',det:'OTITIS A REPETICIÓN – ENFERMEDADES CONGÉNITAS – OTOESCLEROSIS – HIPOACUSIAS (Disminución de la audición) UNILATERAL/BILATERAL – PÉRDIDA DEL EQUILIBRIO (Vértigo) – ACÚFENOS / ZUMBIDOS (Ruidos como insectos y/o silbido).'},
+ {k:'E',cat:'E) ANTECEDENTES DE ENFERMEDADES DE LA SANGRE',det:'ANEMIA (Tipo y tratamiento) – TRASTORNO EN LA COAGULACIÓN DE LA SANGRE: Tromboembolismo/sangrado recurrente: encías, nariz, boca, etc. – ANTECEDENTES DE LEUCEMIA/LINFOMA HODGKIN – PÚRPURA TROMBOCITOPÉNICA IDIOPÁTICA.'},
+ {k:'F',cat:'F) ANTECEDENTES DE ENFERMEDAD CARDIOVASCULAR',det:'TAQUICARDIA – PALPITACIONES – ARRITMIAS (Especificar tipo y tratamiento) – HIPERTENSIÓN/HIPOTENSIÓN ARTERIAL – EDEMA EN MIEMBROS INFERIORES – INFARTO DE MIOCARDIO – VÁRICES.'},
+ {k:'G',cat:'G) ANTECEDENTES DE ENFERMEDADES RESPIRATORIAS',det:'RINITIS – BRONCOESPASMO – ASMA (Aclarar tratamiento) – USO DE CPAP – SECUELA DE COVID.-'},
+ {k:'G2',cat:'*¿UTILIZA PAF/INHALADOR?',det:'Si la respuesta es SÍ, indicar la frecuencia.',ph:'Frecuencia',sub:true},
+ {k:'H',cat:'H) ANTECEDENTES DE ENFERMEDADES DIGESTIVAS',det:'ESOFAGITIS – GASTRITIS – DUODENITIS – COLON IRRITABLE – DIARREA CRÓNICA – SÍNDROME DE MALA ABSORCIÓN (Crohn, Celiaquía, colitis ulcerosa) – DIVERTÍCULOS – LITIASIS BILIAR (Vesícula) – PANCREATITIS – HEPATITIS – TRASPLANTE HEPÁTICO – ANTECEDENTES DE CÁNCER DE INTESTINO – HÍGADO GRASO.'},
+ {k:'I',cat:'I) ANTECEDENTES DE ENFERMEDADES URINARIAS',det:'INFECCIONES URINARIAS (pielonefritis, cistitis) – CÁLCULOS RENALES – INSUFICIENCIA RENAL – DIÁLISIS – TRASPLANTE RENAL – URETRITIS – ALTERACIÓN EN LA MICCIÓN (incontinencia urinaria) – PROSTATITIS – TORSIÓN DE TESTÍCULO – VARICOCELE.'},
+ {k:'J',cat:'J) ANTECEDENTES DE ENFERMEDADES GINECOLÓGICAS',det:'DISMENORREA – METRORRAGIAS – QUISTE DE OVARIO – ENDOMETRIOSIS – MIOMATOSIS – CANTIDAD DE EMBARAZOS – PARTO NATURAL/CESÁREA (Fecha/s) – COMPLICACIONES EN EMBARAZOS.',extraJ:true},
+ {k:'K',cat:'K) ANTECEDENTES DE ENFERMEDADES OSTEOMUSCULARES',det:'MALFORMACIONES CONGÉNITAS (Especificar) – DISCOPATÍAS (Hernia de disco: especificar) – PIE PLANO/CAVO (usa plantillas) – ESCOLIOSIS – FRACTURAS – LUXACIONES – ESGUINCES (Especificar tipo y tratamiento).-'},
+ {k:'L',cat:'L) ANTECEDENTES DE ENFERMEDADES METABÓLICAS – ENDOCRINAS',det:'DESNUTRICIÓN – BAJO PESO – SOBREPESO – OBESIDAD – COLESTEROL ELEVADO – ÁCIDO ÚRICO ELEVADO – ADENOMA DE HIPÓFISIS – TIROIDES (bocio – tiroiditis – hipotiroidismo – hipertiroidismo) – PARATIROIDISMO – HIPOCALCEMIA E HIPERCALCEMIA – DIABETES INSULINO DEPENDIENTE (aclarar medicación, horario y frecuencia) – DIABETES INSULINO REQUIRIENTE (aclarar medicación, horario y frecuencia) – POLIQUISTOSIS OVÁRICA.-'},
+ {k:'M',cat:'M) ANTECEDENTES DE ENFERMEDADES DERMATOLÓGICAS',det:'PSORIASIS – DERMATITIS (especificar) – VITÍLIGO – NEVUS (lunares con cambio de color/pelo/dolor y/o picazón) – MICOSIS UNGUEALES/DÉRMICAS – ACNÉ MALIGNO – ROSÁCEA.-'},
+ {k:'N',cat:'N) ANTECEDENTES DE ALERGIAS',det:'MEDICAMENTOS (Especificar) – ALIMENTARIAS – INSECTOS – OTRAS.-'},
+ {k:'O',cat:'O) ANTECEDENTES DE MALFORMACIONES CONGÉNITAS',det:'LABIO LEPORINO – PALADAR HENDIDO U OJIVAL – DEDOS SUPERNUMERARIOS – CARDIOPATÍAS (Especificar tipo y tratamiento) – OTRAS.-'},
+ {k:'P',cat:'P) ANTECEDENTES ODONTOLÓGICOS',det:'ORTODONCIA – PLACA DE RELAJACIÓN – PRÓTESIS – PERNO CORONA – CARIES.-'},
+ {k:'S',cat:'S) ANTECEDENTES DE ACCIDENTES LABORALES (TRABAJOS PREVIOS CON RECONOCIMIENTO DE A.R.T O JUDICIALIZADO)',det:'En ocasión del servicio o durante el trayecto del domicilio al trabajo o viceversa – enfermedades profesionales: aclarar diagnóstico, tratamientos y si hubo incapacidad especificar la misma, grado de porcentaje de incapacidad otorgado por la A.R.T, Comisión Médica Jurisdiccional, Comisión Médica Central y/o Superintendencia de Riesgo del Trabajo (SRT).-'}
 ];
 /* Adicciones (Q) - lista con SÍ/NO + frecuencia */
 const MED_ADICCIONES=['Alcohol','Tabaco','Vaper','Marihuana','Cocaína','Psicofármacos (barbitúricos/ansiolíticos)','Éxtasis','Metanfetaminas'];
@@ -1048,15 +1053,15 @@ function renderMedica(){
   // secciones A-T (SÍ/NO + detalle)
   let h='';
   MED_SECCIONES.forEach(s=>{
-    medState[s.k]={val:s.soloDetalle?null:'no',det:''};
+    medState[s.k]={val:'no',det:''};
     if(s.soloDetalle){
-      h+=`<div class="med-sec"><div class="med-sec-top"><div class="med-sec-cat">${s.cat}<small>${s.det}</small></div>
+      h+=`<div class="med-sec${s.sub?' sub':''}"><div class="med-sec-top"><div class="med-sec-cat">${s.cat}<small>${s.det}</small></div>
         <div class="yn-grp"><button type="button" data-mk="${s.k}" data-v="si">SÍ</button><button type="button" data-mk="${s.k}" data-v="no" class="sel-no">NO</button></div></div>
         <div class="med-detalle hidden"><input data-mdet="${s.k}" placeholder="Especificar / medicamentos" style="width:100%;padding:9px 11px;border:1px solid var(--glass-bd);border-radius:9px;background:rgba(255,255,255,.06);color:var(--txt);font-size:14px"></div></div>`;
     }else{
-      h+=`<div class="med-sec"><div class="med-sec-top"><div class="med-sec-cat">${s.cat}<small>${s.det}</small></div>
+      h+=`<div class="med-sec${s.sub?' sub':''}"><div class="med-sec-top"><div class="med-sec-cat">${s.cat}<small>${s.det}</small></div>
         <div class="yn-grp"><button type="button" data-mk="${s.k}" data-v="si">SÍ</button><button type="button" data-mk="${s.k}" data-v="no" class="sel-no">NO</button></div></div>
-        <div class="med-detalle hidden"><input data-mdet="${s.k}" placeholder="Especificar cuál/es" style="width:100%;padding:9px 11px;border:1px solid var(--glass-bd);border-radius:9px;background:rgba(255,255,255,.06);color:var(--txt);font-size:14px"></div></div>`;
+        <div class="med-detalle hidden"><input data-mdet="${s.k}" placeholder="${s.ph||'Especificar cuál/es, tipo y tratamiento'}" style="width:100%;padding:9px 11px;border:1px solid var(--glass-bd);border-radius:9px;background:rgba(255,255,255,.06);color:var(--txt);font-size:14px">${s.extraJ?`<div class="grid" style="margin-top:10px"><div class="field"><label>Cantidad de embarazos</label><input id="medJEmb" inputmode="numeric"></div><div class="field"><label>Parto natural/cesárea (fecha/s)</label><input id="medJParto"></div><div class="field"><label>Complicaciones en embarazos</label><input id="medJComp"></div></div>`:''}</div></div>`;
     }
   });
   document.getElementById('medSecciones').innerHTML=h;
@@ -1184,7 +1189,7 @@ function collect(){
     med:MED_SECCIONES.map(s=>({k:s.k,cat:s.cat,val:medState[s.k]?medState[s.k].val:null,det:medState[s.k]?medState[s.k].det:''})),
     adicciones:MED_ADICCIONES.map((n,i)=>({n,val:medState['adic'+i].val,det:medState['adic'+i].det})),
     cirugias_list:MED_CIRUGIAS.map((n,i)=>({n,val:medState['cir'+i].val,det:medState['cir'+i].det})),
-    medDiagnostico:g('medDiagnostico'),medMedico:g('medMedico'),medMatricula:g('medMatricula'),medReprocam:g('medReprocam'),
+    medDiagnostico:g('medDiagnostico'),medMedico:g('medMedico'),medMatricula:g('medMatricula'),medReprocam:g('medReprocam'),medJEmb:g('medJEmb'),medJParto:g('medJParto'),medJComp:g('medJComp'),
     tatuTiene:(document.getElementById('tatuTiene')||{}).value||'no',
     tatuDetalle:(document.getElementById('tatuDetalle')||{}).value||''
   };
@@ -1192,7 +1197,7 @@ function collect(){
 function fmtDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;}
 
 let DATA=null,CODE=null;
-const MED_KEYS=['med','adicciones','cirugias_list','medDiagnostico','medMedico','medMatricula','medReprocam','tatuTiene','tatuDetalle'];
+const MED_KEYS=['med','adicciones','cirugias_list','medDiagnostico','medMedico','medMatricula','medReprocam','tatuTiene','tatuDetalle','medJEmb','medJParto','medJComp'];
 function dataUrlBlob(u){const [m,b]=u.split(',');const mime=m.match(/:(.*?);/)[1];const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime});}
 async function submitAll(){
   if(!document.getElementById('ack').checked){toast('Debés aceptar la declaración jurada',true);return;}
@@ -1232,374 +1237,168 @@ async function submitAll(){
 }
 
 /* ════ MOTOR PDF (réplica fiel) ════ */
-const {jsPDF}=window.jspdf;
-
-// ---------- helpers ----------
-function line(doc,x1,y1,x2,y2,c){doc.setDrawColor(c||0);doc.setLineWidth(0.2);doc.line(x1,y1,x2,y2);}
-function box(doc,x,y,w,h){doc.setDrawColor(0);doc.setLineWidth(0.3);doc.rect(x,y,w,h);}
-function txt(doc,t,x,y,o){o=o||{};doc.setFont('times',o.style||'normal');doc.setFontSize(o.size||10);if(o.color)doc.setTextColor(...o.color);else doc.setTextColor(0);doc.text(String(t==null?'':t),x,y,{align:o.align||'left',maxWidth:o.maxWidth});}
-// campo con etiqueta en negrita y valor sobre línea de puntos
-function fieldLine(doc,label,val,x,y,lineEnd,opt){
-  opt=opt||{};
-  doc.setFont('times','bold');doc.setFontSize(opt.size||10);doc.setTextColor(0);
-  doc.text(label,x,y);
-  const lw=doc.getTextWidth(label+' ');
-  const vx=x+lw;
-  doc.setFont('times','normal');
-  if(val)doc.text(String(val),vx+1,y);
-  // línea
-  doc.setDrawColor(0);doc.setLineWidth(0.2);doc.line(vx,y+1.2,lineEnd,y+1.2);
+window.PL_VER='1.1.0';
+/* ════ MOTOR DE PLANILLAS OFICIALES (plantillas originales + datos) ════ */
+var PL_H=1008; // alto de página oficio (pt)
+function plB64ToBytes(b64){b64=String(b64).replace(/^data:[^,]+,/,'');var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function plCargarScript(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ko(new Error('No se pudo cargar '+src));};document.head.appendChild(s);});}
+async function plPreparar(){
+  if(!window.PDFLib)await plCargarScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+  if(!window.PLANILLAS_B64)await plCargarScript('planillas.js?v='+(window.PL_VER||'1'));
 }
-function checkbox(doc,x,y,checked,size){size=size||3.4;doc.setDrawColor(0);doc.setLineWidth(0.4);doc.rect(x,y-size+0.5,size,size);if(checked){doc.setFont('times','bold');doc.setFontSize(size*2.6);doc.text('X',x+size*0.16,y-0.1);}}
+async function armarPlanillas(tipo,D){
+  await plPreparar();
+  var L=window.PDFLib, P=window.PLANILLAS_B64;
+  var out=await L.PDFDocument.create();
+  var F=await out.embedFont(L.StandardFonts.Helvetica), FB=await out.embedFont(L.StandardFonts.HelveticaBold);
+  var CS=new Set(F.getCharacterSet());
+  var ink=L.rgb(0.05,0.12,0.45);
+  function limpio(t){t=(t==null?'':String(t)).replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();var r='';for(var ch of t){var c=ch.codePointAt(0);r+=CS.has(c)?ch:(ch==='“'||ch==='”'?'"':(ch==='’'?"'":''));}return r;}
+  var escudo=P.escudo?await out.embedJpg(plB64ToBytes(P.escudo)):null;
+  async function img(u){if(!u)return null;try{var b=plB64ToBytes(u);return /^data:image\/png/.test(u)||(b[0]===0x89&&b[1]===0x50)?await out.embedPng(b):await out.embedJpg(b);}catch(e){return null;}}
+  var foto=await img(D.photo||D.foto), firma=await img(D.firmaPost);
+  async function paginas(key,idx){var src=await L.PDFDocument.load(plB64ToBytes(P[key]));var ps=await out.copyPages(src,idx);ps.forEach(function(p){out.addPage(p);});return ps;}
+  // ---------- utilidades de escritura (coordenadas "desde arriba", como en la planilla) ----------
+  function T(pg,txt,x,base,maxW,size,bold){txt=limpio(txt);if(!txt)return;var f=bold?FB:F;size=size||9.5;
+    if(maxW){while(size>5.5&&f.widthOfTextAtSize(txt,size)>maxW)size-=0.25;while(txt.length>1&&f.widthOfTextAtSize(txt,size)>maxW)txt=txt.slice(0,-1);}
+    pg.drawText(txt,{x:x,y:PL_H-base+1.6,size:size,font:f,color:ink});}
+  function TC(pg,txt,cx,base,maxW,size){txt=limpio(txt);if(!txt)return;size=size||9.5;while(size>5.5&&F.widthOfTextAtSize(txt,size)>maxW)size-=0.25;var w=Math.min(F.widthOfTextAtSize(txt,size),maxW);T(pg,txt,cx-w/2,base,maxW,size);}
+  function W(pg,txt,lines,maxWfirst,size){ // lines: [[x,base,maxW],...]
+    txt=limpio(txt);if(!txt)return;size=size||9.5;
+    function partir(sz){var ws=txt.split(' '),res=[],cur='',li=0;for(var w of ws){var lw=lines[Math.min(li,lines.length-1)][2];var t=cur?cur+' '+w:w;if(F.widthOfTextAtSize(t,sz)<=lw)cur=t;else{if(cur){res.push(cur);li++;}cur=w;}}if(cur)res.push(cur);return res;}
+    var r=partir(size);while(r.length>lines.length&&size>6){size-=0.25;r=partir(size);}
+    r.slice(0,lines.length).forEach(function(t,i){T(pg,t,lines[i][0],lines[i][1],lines[i][2],size);});}
+  function X(pg,b){var x0=b[0]+2.5,x1=b[2]-2.5,t0=b[1]+2.5,t1=b[3]-2.5,o={thickness:1.4,color:ink};
+    pg.drawLine(Object.assign({start:{x:x0,y:PL_H-t0},end:{x:x1,y:PL_H-t1}},o));pg.drawLine(Object.assign({start:{x:x0,y:PL_H-t1},end:{x:x1,y:PL_H-t0}},o));}
+  function O(pg,b){var cx=(b[0]+b[2])/2,cy=PL_H-(b[1]+b[3])/2;pg.drawEllipse({x:cx,y:cy,xScale:(b[2]-b[0])/2+2.6,yScale:(b[3]-b[1])/2+1.2,borderColor:ink,borderWidth:1.1});}
+  function sn(v){v=String(v||'').toLowerCase();return v==='si'||v==='sí'?'si':(v==='no'?'no':'');}
+  function SN(pg,v,bSi,bNo,fn){var s=sn(v);if(s==='si')(fn||X)(pg,bSi);else if(s==='no')(fn||X)(pg,bNo);}
+  function ponerEscudo(pg,box){if(!escudo)return;pg.drawRectangle({x:box[0],y:PL_H-box[3],width:box[2]-box[0],height:box[3]-box[1],color:L.rgb(1,1,1)});
+    var bw=box[2]-box[0],bh=box[3]-box[1],r=Math.min(bw/escudo.width,bh/escudo.height),w=escudo.width*r,h=escudo.height*r;
+    pg.drawImage(escudo,{x:box[0]+(bw-w)/2,y:PL_H-box[3]+(bh-h)/2,width:w,height:h});}
+  function ponerImg(pg,im,box,alinear){if(!im)return;var bw=box[2]-box[0],bh=box[3]-box[1],r=Math.min(bw/im.width,bh/im.height),w=im.width*r,h=im.height*r;
+    var x=alinear==='izq'?box[0]:box[0]+(bw-w)/2;pg.drawImage(im,{x:x,y:PL_H-box[3]+(bh-h)/2,width:w,height:h});}
+  function filas(pg,arr,tops,cols,keys){(arr||[]).slice(0,tops.length-1).forEach(function(r,i){var base=tops[i+1]-6;cols.forEach(function(c,j){var v=r[keys[j]]||'';if(j===0)T(pg,v,c[0]+3,base,c[1]-c[0]-6,9);else TC(pg,v,(c[0]+c[1])/2,base,c[1]-c[0]-4,9);});});}
+  var CARR=String(D.inscribir||'').toUpperCase();
+  var _hoy=new Date(),_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var dia=D.dia||String(_hoy.getDate()),mes=D.mes||_MES[_hoy.getMonth()],anio=String(D.anio||_hoy.getFullYear()).slice(-2);
 
-// ============ FICHA DE INSCRIPCIÓN ============
-function buildFicha(doc){
-  const L=15, R=195, W=R-L;
-  // --- encabezado superior: Recibe/Carga ---
-  doc.setFont('times','normal');doc.setFontSize(9);
-  doc.text('Recibe: ____________________  Fecha: ____/____/____',115,12);
-  doc.text('Carga: ____________________  Fecha: ____/____/____',115,17);
-  // escudo placeholder
-  doc.setDrawColor(120);doc.setLineWidth(0.3);
-  doc.setFillColor(235,238,245);doc.circle(L+9,16,8,'FD');
-  doc.setFont('times','bold');doc.setFontSize(5);doc.setTextColor(60,60,120);
-  doc.text('POLICÍA',L+9,15,{align:'center'});doc.text('NEUQUÉN',L+9,18,{align:'center'});
-  doc.setTextColor(0);
-  doc.setFont('times','bold');doc.setFontSize(8);
-  doc.text('DIVISIÓN RECLUTAMIENTO',L,30);doc.text('Y SELECCIÓN',L+4,34);
-  // título
-  doc.setFont('times','bolditalic');doc.setFontSize(16);
-  doc.text('FICHA DE INSCRIPCIÓN',105,30,{align:'center'});
-  doc.setLineWidth(0.4);doc.line(70,32,140,32);
-
-  // --- recuadro foto ---
-  box(doc,150,36,45,32);
-  doc.setFont('times','bold');doc.setFontSize(9);doc.setTextColor(0);
-  doc.text('Fotografía',172.5,46,{align:'center'});
-  doc.text('pegada',172.5,52,{align:'center'});
-  doc.text('3x3 o 4x4',172.5,58,{align:'center'});
-
-  let y=42;
-  fieldLine(doc,'Lugar y Fecha de Inscripción:',D.lugarFecha,L,y,148);y+=7;
-  fieldLine(doc,'APELLIDO/S:',D.apellido,L,y,148);y+=7;
-  fieldLine(doc,'NOMBRE/S:',D.nombre,L,y,148);y+=7;
-  // DNI y CUIL en misma línea
-  doc.setFont('times','bold');doc.setFontSize(10);doc.text('D.N.I N°:',L,y);
-  let xx=L+doc.getTextWidth('D.N.I N°: ');doc.setFont('times','normal');if(D.dni)doc.text(D.dni,xx+1,y);
-  doc.line(xx,y+1.2,xx+38,y+1.2);
-  let x2=xx+44;doc.setFont('times','bold');doc.text('C.U.I.L N°:',x2,y);
-  let x3=x2+doc.getTextWidth('C.U.I.L N°: ');doc.setFont('times','normal');if(D.cuil)doc.text(D.cuil,x3+1,y);
-  doc.line(x3,y+1.2,148,y+1.2);
-  y+=7;
-  doc.setFont('times','bold');doc.setFontSize(10);doc.text('DOMICILIO',L,y);
-  doc.setFont('times','normal');doc.setFontSize(8.5);doc.text(' (calle y Nº y/o lote y manzana y/o piso y depto.)',L+doc.getTextWidth('DOMICILIO')+1,y);
-  y+=6;
-  // dos líneas para domicilio (puede ser largo)
-  doc.setFont('times','normal');doc.setFontSize(10);
-  const domLines=doc.splitTextToSize(D.domicilio||'',W);
-  if(domLines[0])doc.text(domLines[0],L,y-0.5);line(doc,L,y+1,R,y+1);y+=6;
-  if(domLines[1])doc.text(domLines[1],L,y-0.5);line(doc,L,y+1,R,y+1);y+=8;
-
-  // localidad / provincia
-  fieldLine(doc,'LOCALIDAD',D.localidad,L,y,108);
-  doc.setFont('times','bold');doc.text('PROVINCIA',112,y);
-  let px=112+doc.getTextWidth('PROVINCIA ');doc.setFont('times','normal');if(D.provincia)doc.text(D.provincia,px+1,y);doc.line(px,y+1.2,R,y+1.2);
-  y+=7;
-  fieldLine(doc,'TEL. CELULAR',D.tel,L,y,108);
-  doc.setFont('times','bold');doc.text('TEL. ALTERNATIVO',112,y);
-  let tx=112+doc.getTextWidth('TEL. ALTERNATIVO ');doc.setFont('times','normal');if(D.telAlt)doc.text(D.telAlt,tx+1,y);doc.line(tx,y+1.2,R,y+1.2);
-  y+=7;
-  fieldLine(doc,'EMAIL:',D.email,L,y,108);
-  doc.setFont('times','bold');doc.text('ESTADO CIVIL:',112,y);
-  let ex=112+doc.getTextWidth('ESTADO CIVIL: ');doc.setFont('times','normal');if(D.civil)doc.text(D.civil,ex+1,y);doc.line(ex,y+1.2,R,y+1.2);
-  y+=7;
-  // desea inscribirse
-  doc.setFont('times','bold');doc.setFontSize(10);
-  doc.text('DESEA INSCRIBIRSE A:',L,y);doc.line(L,y+1,L+doc.getTextWidth('DESEA INSCRIBIRSE A:'),y+1);
-  doc.setFont('times','normal');
-  const opts=D.inscribir||'SEGURIDAD - PENITENCIARIOS - CADETES – TÉCNICOS';if(D.inscribir)doc.setFont('times','bold');
-  doc.text(opts,L+doc.getTextWidth('DESEA INSCRIBIRSE A: ')+1,y);
-  y+=7;
-  fieldLine(doc,'OTROS:',D.otrosInsc,L,y,R);y+=7;
-  // se presentó antes
-  doc.setFont('times','bold');doc.text('SE PRESENTÓ ANTES?:',L,y);
-  let sx=L+doc.getTextWidth('SE PRESENTÓ ANTES?: ');
-  doc.text('SI',sx,y);checkbox(doc,sx+doc.getTextWidth('SI ')+1,y,D.presentoAntes==='si');
-  let nx=sx+doc.getTextWidth('SI ')+8;doc.text('NO',nx,y);checkbox(doc,nx+doc.getTextWidth('NO ')+1,y,D.presentoAntes==='no');
-  let ax=nx+22;doc.text('AÑO?',ax,y);doc.setFont('times','normal');if(D.presentoAnio)doc.text(D.presentoAnio,ax+doc.getTextWidth('AÑO? ')+2,y);doc.line(ax+doc.getTextWidth('AÑO? '),y+1.2,ax+38,y+1.2);
-  let ox=ax+44;doc.setFont('times','bold');doc.text('OBRA SOCIAL?:',ox,y);doc.setFont('times','normal');if(D.obra)doc.text(D.obra,ox+doc.getTextWidth('OBRA SOCIAL?: ')+1,y);doc.line(ox+doc.getTextWidth('OBRA SOCIAL?: '),y+1.2,R,y+1.2);
-  y+=8;
-
-  // ===== TABLA OTROS DATOS / ESTUDIOS =====
-  const tTop=y, colMid=105, tH=64;
-  box(doc,L,tTop,W,tH);
-  doc.line(colMid,tTop,colMid,tTop+tH);
-  // headers
-  doc.setFont('times','bold');doc.setFontSize(10);
-  doc.text('OTROS DATOS PERSONALES',(L+colMid)/2,tTop+6,{align:'center'});
-  doc.text('ESTUDIOS',(colMid+R)/2,tTop+6,{align:'center'});
-  doc.line(L,tTop+8,R,tTop+8);
-  // izquierda
-  let ly=tTop+14;const lx=L+2;
-  doc.setFontSize(9);
-  doc.setFont('times','bold');doc.text('EDAD:',lx,ly);doc.setFont('times','normal');doc.text(D.edad||'',lx+13,ly);
-  doc.setFont('times','bold');doc.text('FECHA DE NAC.:',lx+22,ly);doc.setFont('times','normal');doc.text(D.nac||'',lx+22+doc.getTextWidth('FECHA DE NAC.: '),ly);
-  ly+=6;doc.setFont('times','bold');doc.text('LUGAR DE NAC.:',lx,ly);doc.setFont('times','normal');doc.text(D.lugarNac||'',lx+doc.getTextWidth('LUGAR DE NAC.: ')+2,ly);
-  ly+=6;doc.setFont('times','bold');doc.text('RESIDENCIAS ANTERIORES:',lx,ly);doc.setFont('times','normal');
-  const resL=doc.splitTextToSize(D.residencias||'',colMid-L-4);ly+=5;resL.slice(0,2).forEach(t=>{doc.text(t,lx,ly);ly+=5;});
-  ly+=1;doc.setFont('times','bold');doc.text('TRABAJA ACTUALMENTE:',lx,ly);doc.setFont('times','normal');doc.text(D.trabaja==='si'?'SI':'NO',lx+doc.getTextWidth('TRABAJA ACTUALMENTE: ')+2,ly);
-  ly+=6;doc.setFont('times','bold');doc.text('¿DÓNDE?',lx,ly);doc.setFont('times','normal');doc.text(D.donde||'',lx+doc.getTextWidth('¿DÓNDE? ')+2,ly);
-  ly+=6;doc.setFont('times','bold');doc.setFontSize(8.5);doc.text('EMPLEOS ANTERIORES',lx,ly);doc.setFont('times','italic');doc.setFontSize(7);doc.text('(Empresa y tiempo de empleo)',lx+doc.getTextWidth('EMPLEOS ANTERIORES')+1,ly);
-  doc.setFont('times','normal');doc.setFontSize(9);ly+=5;const empL=doc.splitTextToSize(D.empleos||'',colMid-L-4);empL.slice(0,3).forEach(t=>{doc.text(t,lx,ly);ly+=5;});
-  // derecha
-  let ry=tTop+14;const rx=colMid+2;
-  doc.setFont('times','bold');doc.setFontSize(9);doc.text('TÍTULO QUE POSEE:',rx,ry);doc.setFont('times','normal');doc.text(D.titulo||'',rx+doc.getTextWidth('TÍTULO QUE POSEE: ')+2,ry);
-  ry+=10;doc.setFont('times','bold');doc.text('ESTABLECIMIENTO:',rx,ry);doc.setFont('times','normal');doc.text(D.establecimiento||'',rx+doc.getTextWidth('ESTABLECIMIENTO: ')+2,ry);
-  ry+=12;doc.setFont('times','bold');doc.text('AÑO DE EGRESO:',rx,ry);doc.setFont('times','normal');doc.text(D.egreso||'',rx+doc.getTextWidth('AÑO DE EGRESO: ')+2,ry);
-  ry+=8;doc.setFont('times','bold');doc.text('ADEUDA MATERIAS:',rx,ry);doc.setFont('times','normal');doc.text(D.adeuda==='si'?'SI':'NO',rx+doc.getTextWidth('ADEUDA MATERIAS: ')+2,ry);
-  ry+=6;doc.setFont('times','bold');doc.text('CANTIDAD:',rx,ry);doc.setFont('times','normal');doc.text(D.cantMaterias||'',rx+doc.getTextWidth('CANTIDAD: ')+2,ry);
-  ry+=6;doc.setFont('times','bold');doc.text('OTROS ESTUDIOS CURSADOS:',rx,ry);doc.setFont('times','normal');
-  ry+=5;const oeL=doc.splitTextToSize(D.otrosEstudios||'',R-rx-2);oeL.slice(0,3).forEach(t=>{doc.text(t,rx,ry);ry+=5;});
-  y=tTop+tH+6;
-
-  // ===== bloque militar/familia =====
-  const b1=y;box(doc,L,b1,W,30);
-  let by=b1+6;
-  doc.setFont('times','bold');doc.setFontSize(9.5);
-  doc.text('ESTUVO INCORPORADO EN INSTITUTOS MILITARES, FFAA O DE SEGURIDAD:',L+2,by);
-  doc.text(D.militar==='si'?'SI':'NO',L+2+doc.getTextWidth('ESTUVO INCORPORADO EN INSTITUTOS MILITARES, FFAA O DE SEGURIDAD: ')+1,by);
-  by+=6;doc.setFont('times','bold');doc.text('DONDE:',L+2,by);doc.setFont('times','normal');if(D.militarDonde)doc.text(D.militarDonde,L+2+doc.getTextWidth('DONDE: '),by);
-  doc.setFont('times','bold');doc.text('FECHA:',L+90,by);doc.text('MOTIVO DE BAJA:',L+120,by);
-  by+=8;doc.setFont('times','bold');doc.text('TIENE FAMILIARES EN LA POLICIA DEL NEUQUEN?:',L+2,by);
-  let fx=L+2+doc.getTextWidth('TIENE FAMILIARES EN LA POLICIA DEL NEUQUEN?: ');
-  doc.text('SI',fx,by);checkbox(doc,fx+6,by,D.famNqn==='si');doc.text('NO',fx+14,by);checkbox(doc,fx+22,by,D.famNqn==='no');
-  by+=6;doc.setFont('times','bold');doc.text('QUIENES?',L+2,by);doc.setFont('times','normal');if(D.famNqnQuienes)doc.text(D.famNqnQuienes,L+2+doc.getTextWidth('QUIENES? '),by);
-  y=b1+30+1;
-  // en otras policías (dentro del mismo recuadro extendido) -> nuevo recuadrito
-  const b2=y;box(doc,L,b2,W,10);
-  doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('EN OTRAS POLICIAS?:',L+2,b2+6.5);
-  let ex2=L+2+doc.getTextWidth('EN OTRAS POLICIAS?: ');doc.text('SI',ex2,b2+6.5);checkbox(doc,ex2+6,b2+6.5,D.famOtras==='si');
-  doc.text('NO',ex2+14,b2+6.5);checkbox(doc,ex2+22,b2+6.5,D.famOtras==='no');
-  doc.text('QUIÉNES?',ex2+32,b2+6.5);doc.setFont('times','normal');if(D.famOtrasQuienes)doc.text(D.famOtrasQuienes,ex2+32+doc.getTextWidth('QUIÉNES? '),b2+6.5);
-  y=b2+10+4;
-
-  // ===== bloque salud =====
-  const b3=y;box(doc,L,b3,W,26);
-  let hy=b3+6;
-  doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('FUE SOMETIDO A INTERVENCIONES QUIRÚRGICAS?',L+2,hy);
-  let qx=L+2+doc.getTextWidth('FUE SOMETIDO A INTERVENCIONES QUIRÚRGICAS? ');
-  doc.text('SI',qx,hy);checkbox(doc,qx+6,hy,D.cirugias==='si');doc.text('NO',qx+14,hy);checkbox(doc,qx+22,hy,D.cirugias==='no');
-  doc.text('TIPO Y DATA:',qx+32,hy);doc.setFont('times','normal');if(D.cirugiasTipo)doc.text(D.cirugiasTipo,qx+32+doc.getTextWidth('TIPO Y DATA: '),hy);
-  hy+=8;doc.setFont('times','bold');doc.text('PRACTICA ALGÚN DEPORTE?:',L+2,hy);
-  let dx=L+2+doc.getTextWidth('PRACTICA ALGÚN DEPORTE?: ');
-  doc.text('SI',dx,hy);checkbox(doc,dx+6,hy,D.deporte==='si');doc.text('NO',dx+14,hy);checkbox(doc,dx+22,hy,D.deporte==='no');
-  doc.text('CUAL/ES?:',dx+32,hy);doc.setFont('times','normal');if(D.deporteCual)doc.text(D.deporteCual,dx+32+doc.getTextWidth('CUAL/ES?: '),hy);
-  hy+=8;doc.setFont('times','bold');doc.text('GRUPO Y FACTOR SANGUÍNEO:',L+2,hy);doc.setFont('times','normal');doc.text(D.grupoS||'',L+2+doc.getTextWidth('GRUPO Y FACTOR SANGUÍNEO: ')+2,hy);
-  doc.setFont('times','bold');doc.text('ALTURA:',L+120,hy);doc.setFont('times','normal');doc.text(D.altura||'',L+120+doc.getTextWidth('ALTURA: ')+2,hy);
-  doc.setFont('times','bold');doc.text('PESO:',L+155,hy);doc.setFont('times','normal');doc.text(D.peso||'',L+155+doc.getTextWidth('PESO: ')+2,hy);
-}
-
-// ============ FICHA PÁGINA 2 ============
-function buildFicha2(doc){
-  const L=15,R=195,W=R-L;let y=22;
-  // tabla padres
-  doc.setFont('times','bold');doc.setFontSize(10);
-  box(doc,L,y,W,8);doc.text('DATOS DE LOS PADRES – viven juntos?:',(L+R)/2-15,y+5.5,{align:'center'});
-  let pjx=(L+R)/2+45;doc.text('SI',pjx,y+5.5);checkbox(doc,pjx+5,y+5.5,D.padresJuntos==='si');doc.text('NO',pjx+12,y+5.5);checkbox(doc,pjx+18,y+5.5,D.padresJuntos==='no');
-  y+=8;
-  const pc=[L,L+78,L+120,L+138,L+170,R]; // col x: nombre, nacionalidad, edad, profesion, vive
-  const ph=['NOMBRE/S Y APELLIDO/S','NACIONALIDAD','EDAD','PROFESIÓN','VIVE'];
-  drawTableHeader(doc,pc,ph,y);y+=7;
-  for(let i=0;i<2;i++){const p=D.padres[i]||{};drawRow(doc,pc,[p.nom,p.nac,p.edad,p.prof,p.vive],y,7);y+=7;}
-  y+=5;
-  // conyuge e hijos
-  doc.setFont('times','bold');doc.setFontSize(10);box(doc,L,y,W,8);doc.text('DATOS DEL CONYUGE E HIJOS',(L+R)/2,y+5.5,{align:'center'});y+=8;
-  const cc=[L,L+78,L+108,L+126,L+170,R];
-  drawTableHeader(doc,cc,['NOMBRE/S Y APELLIDO/S','VINCULO','EDAD','PROFESIÓN','VIVE'],y);y+=7;
-  for(let i=0;i<5;i++){const c=D.conyuge[i]||{};drawRow(doc,cc,[c.nom,c.vinc,c.edad,c.prof,c.vive],y,7);y+=7;}
-  // vive con ellos
-  box(doc,L,y,W,8);doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('Vive con ellos?:',L+2,y+5.5);
-  let vx=L+2+doc.getTextWidth('Vive con ellos?: ');doc.text('SI',vx,y+5.5);checkbox(doc,vx+5,y+5.5,D.viveConEllos==='si');doc.text('NO',vx+12,y+5.5);checkbox(doc,vx+18,y+5.5,D.viveConEllos==='no');
-  y+=8+5;
-  // hermanos
-  doc.setFont('times','bold');doc.setFontSize(10);box(doc,L,y,W,8);doc.text('DATOS DE LOS HERMANOS (Orden por edad, descendente)',(L+R)/2,y+5.5,{align:'center'});y+=8;
-  const hc=[L,L+95,L+125,L+170,R];
-  drawTableHeader(doc,hc,['NOMBRE/S Y APELLIDO/S','EDAD','PROFESIÓN','VIVE'],y);y+=7;
-  for(let i=0;i<9;i++){const hh=D.hermanos[i]||{};drawRow(doc,hc,[hh.nom,hh.edad,hh.prof,hh.vive],y,6.5);y+=6.5;}
-  y+=6;
-  // autorización antecedentes
-  doc.setFont('times','bold');doc.setFontSize(10);doc.text('AUTORIZACIÓN PARA SOLICITAR ANTECEDENTES:',L,y);
-  doc.setFont('times','normal');
-  const aut='Autorizo por la presente a que se soliciten mis antecedentes judiciales o policiales para ser evaluados con motivo de mi solicitud para ingresar como aspirante de policía, conforme Art. 51° del Código Penal (Ley N° 23.057).-';
-  const autL=doc.splitTextToSize(aut,W);
-  let ty=y+5;autL.forEach(t=>{doc.text(t,L,ty);ty+=5;});
-  y=ty+4;
-  // importante
-  doc.setFont('times','bold');doc.text('IMPORTANTE:',L,y);doc.setFont('times','normal');
-  let imp1='Por la presente declaro que';
-  doc.text(imp1,L+doc.getTextWidth('IMPORTANTE: '),y);
-  let i1x=L+doc.getTextWidth('IMPORTANTE: '+imp1+' ');
-  doc.text('SI',i1x,y);checkbox(doc,i1x+5,y,D.declaraAntec==='si');doc.text('NO',i1x+12,y);checkbox(doc,i1x+18,y,D.declaraAntec==='no');
-  doc.text('registro ANTECEDENTES policiales y/o judiciales;',i1x+26,y);
-  y+=5;doc.text('y a la fecha',L,y);let i2x=L+doc.getTextWidth('y a la fecha ');
-  doc.text('SI',i2x,y);checkbox(doc,i2x+5,y,D.declaraProceso==='si');doc.text('NO',i2x+12,y);checkbox(doc,i2x+18,y,D.declaraProceso==='no');
-  doc.text('existe proceso judicial en el cual estoy involucrado.-',i2x+26,y);
-  y+=7;
-  // declaración jurada
-  doc.setFont('times','bold');doc.text('CARÁCTER DE DECLARACIÓN JURADA:',L,y);doc.setFont('times','normal');
-  const dj='Los datos aportados en el presente legajo son veraces y tienen ese carácter. Entendiendo que cualquier falsedad respecto de la información será causa de exclusión. Además de las acciones legales que pudieran corresponder (Art. 293° del Código Penal: "Será reprimido con reclusión o prisión de 1 a 6 años el que insertare o hiciere insertas en un instrumento público declaraciones falsas, concernientes a un hecho que el documento deba probar, de modo que pueda resultar perjuicio. Si se tratare de los documentos o certificados mencionados en el último párrafo del artículo anterior. La pena será de 3 a 8 años" y Art. 296° del Código Penal "El que hiciere uso de un documento o certificado falso o adulterado, será reprimido como si fuere autor de la falsedad") me notifico de ello.';
-  const djL=doc.splitTextToSize(dj,W);
-  doc.text(djL[0],L+doc.getTextWidth('CARÁCTER DE DECLARACIÓN JURADA: ')+1,y);
-  let djy=y+5;djL.slice(1).forEach(t=>{doc.text(t,L,djy);djy+=4.6;});
-  y=djy+3;
-  doc.text(`${D.ciudad||'Neuquén'}, ${D.dia||'____'} de ${D.mes||'______________'} de 20${D.anio||'____'}.-`,L,y);
-  y+=18;
-  // firma
-  if(D.firmaPost)doc.addImage(D.firmaPost,'PNG',R-70,y-16,55,15);
-  doc.setLineWidth(0.3);doc.line(R-75,y,R,y);
-  doc.setFont('times','normal');doc.setFontSize(10);doc.text('Firma y Aclaración del Postulante',R-37,y+5,{align:'center'});
-}
-function drawTableHeader(doc,cols,labels,y){
-  doc.setFont('times','bold');doc.setFontSize(9);
-  const h=7;box(doc,cols[0],y,cols[cols.length-1]-cols[0],h);
-  for(let i=1;i<cols.length-1;i++)doc.line(cols[i],y,cols[i],y+h);
-  labels.forEach((lb,i)=>{doc.text(lb,(cols[i]+cols[i+1])/2,y+5,{align:'center'});});
-}
-function drawRow(doc,cols,vals,y,h){
-  box(doc,cols[0],y,cols[cols.length-1]-cols[0],h);
-  for(let i=1;i<cols.length-1;i++)doc.line(cols[i],y,cols[i],y+h);
-  doc.setFont('times','normal');doc.setFontSize(9);
-  vals.forEach((v,i)=>{if(v)doc.text(String(v),cols[i]+2,y+h-2,{maxWidth:cols[i+1]-cols[i]-3});});
-}
-
-// ============ SOLICITUD ANTECEDENTES ============
-function buildAntec(doc){
-  const L=20,R=190,W=R-L;let y=40;
-  doc.setFont('times','bold');doc.setFontSize(11);
-  doc.text('DIVISIÓN RECLUTAMIENTO Y SELECCIÓN:',L,y);
-  doc.setFont('times','normal');doc.text(String(D.ciudad||'NEUQUÉN').toUpperCase()+', _____ de _______________ de _______ .-',L+25,y+10);
-  y+=24;
-  doc.setFont('times','normal');doc.setFontSize(11);
-  const t1=`Por la presente, quien suscribe ${D.apellido?D.apellido+', '+D.nombre:'…………………………………………………………'} DNI N° ${D.dni||'…………………………'}, presto mi conformidad para que se recaben mis antecedentes judiciales y policiales, en función de lo previsto en el Art. 51° del Código Penal (Modificado por Ley 23.057).-`;
-  const t1L=doc.splitTextToSize(t1,W);doc.text(t1L,L,y,{align:'justify',maxWidth:W});
-  y+=t1L.length*6+30;
-  // firmas actuante / interesado
-  doc.setLineWidth(0.3);
-  doc.line(L+10,y,L+70,y);doc.text('-Actuante-',L+40,y+6,{align:'center'});
-  if(D.firmaPost)doc.addImage(D.firmaPost,'PNG',R-65,y-15,50,14);
-  doc.line(R-70,y,R-10,y);doc.text('- Interesado-',R-40,y+6,{align:'center'});
-}
-
-
-
-// ============ ACTA DECLARACIÓN JURADA MÉDICA ============
-function buildMedica(doc){
-  const L=15,R=195,W=R-L;
-  function head(){
-    doc.setDrawColor(120);doc.setFillColor(235,238,245);doc.circle(L+9,16,8,'FD');
-    doc.setFont('times','bold');doc.setFontSize(5);doc.setTextColor(60,60,120);
-    doc.text('POLICÍA',L+9,15,{align:'center'});doc.text('NEUQUÉN',L+9,18,{align:'center'});
-    doc.setTextColor(0);doc.setFont('times','bold');doc.setFontSize(7.5);
-    doc.text('DIVISIÓN RECLUTAMIENTO Y',L,28);doc.text('SELECCIÓN',L,32);
-    doc.setFont('times','bolditalic');doc.setFontSize(15);
-    doc.text('ACTA DE DECLARACIÓN JURADA MÉDICA',105,26,{align:'center'});
-    doc.setLineWidth(0.4);doc.line(48,28,162,28);
+  // ═════════ FICHA DE INSCRIPCIÓN (2 hojas) ═════════
+  async function ficha(){
+    var ps=await paginas('ficha',[0,1]),a=ps[0],b=ps[1];
+    ponerEscudo(a,[58,16,120,87]);
+    if(D.codigo)T(a,'Inscripción N° '+D.codigo,444,104,140,8,true);
+    if(foto)ponerImg(a,foto,[446,112,580,228]);
+    T(a,D.lugarFecha,198,147,230);T(a,D.apellido,124,169,303);T(a,D.nombre,116,188,309);
+    T(a,D.dni,96,208,110);T(a,D.cuil,276,208,148);
+    W(a,D.domicilio,[[45,255,536],[45,276,536]]);
+    T(a,D.localidad,121,297,182);T(a,D.provincia||'Neuquén',382,297,194);
+    T(a,D.tel,136,317,146);T(a,D.telAlt,412,317,170);
+    T(a,D.email,92,338,206,9);T(a,D.civil,399,338,182);
+    var otros=D.otrosInsc||'';
+    if(/SEGURIDAD/.test(CARR))O(a,[182,349,254,361]);
+    if(/PENITENCIARIO/.test(CARR)){O(a,[264,349,369,361]);if(/CADETE/.test(CARR))otros=('Cadete Penitenciario '+otros).trim();}
+    else if(/CADETE/.test(CARR))O(a,[379,349,436,361]);
+    if(/T[ÉE]CNIC/.test(CARR))O(a,[448,349,510,361]);
+    if(/PROFESIONAL/.test(CARR))otros=('Profesionales '+otros).trim();
+    T(a,otros,94,379,488);
+    SN(a,D.presentoAntes,[194,388,209,402],[233,388,248,402]);
+    T(a,D.presentoAnio,296,400,44);T(a,D.obra,450,400,128);
+    TC(a,D.edad,104,463,28);
+    var nac=String(D.nac||'').split('/');if(nac.length===3){TC(a,nac[0],234,463,22);TC(a,nac[1],260,463,22);TC(a,nac[2],288,463,26,8.5);}
+    T(a,D.lugarNac,152,484,152);
+    W(a,D.residencias,[[221,504,82],[50,525,254],[50,546,254]]);
+    var tr=sn(D.trabaja);if(tr==='si')O(a,[213,556,224,568]);else if(tr==='no')O(a,[240,556,258,568]);
+    T(a,D.donde,109,587,194);
+    W(a,D.empleos,[[50,628,254],[50,649,254],[50,670,254]]);
+    W(a,D.titulo,[[445,463,128],[321,484,254]]);
+    W(a,D.establecimiento,[[449,504,122],[321,525,254]]);
+    T(a,D.egreso,426,546,146);
+    var ad=sn(D.adeuda);if(ad==='si')O(a,[448,556,459,568]);else if(ad==='no')O(a,[475,556,493,568]);
+    TC(a,D.cantMaterias,410,587,40);
+    W(a,D.otrosEstudios,[[502,608,74],[321,628,254],[321,649,254],[321,670,254]]);
+    var mi=sn(D.militar);if(mi==='si')O(a,[515,695,527,707]);else if(mi==='no')O(a,[539,695,557,707]);
+    T(a,D.militarDonde,100,726,170);
+    var mf=String(D.militarFecha||'');var mm=mf.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(mm)mf=mm[3]+'/'+mm[2]+'/'+mm[1];var mp=mf.split('/');
+    if(mp.length===3){TC(a,mp[0],333,726,16,8.5);TC(a,mp[1],353,726,16,8.5);TC(a,mp[2],378,726,26,8);}else T(a,mf,326,726,64);
+    W(a,D.militarBaja,[[508,726,68],[50,747,524]]);
+    SN(a,D.famNqn,[375,754,390,768],[414,753,429,767]);
+    W(a,D.famNqnQuienes,[[113,788,458],[50,809,524]]);
+    SN(a,D.famOtras,[201,816,216,830],[246,816,261,830]);
+    T(a,D.famOtrasQuienes,332,830,242);
+    SN(a,D.cirugias,[382,853,397,867],[424,853,439,867]);
+    W(a,D.cirugiasTipo,[[531,865,46],[50,886,524]]);
+    SN(a,D.deporte,[245,895,260,909],[283,895,298,910]);
+    W(a,D.deporteCual,[[375,906,200],[50,927,524]]);
+    T(a,D.grupoS,241,948,128);T(a,D.altura?(D.altura+' cm'):'',434,948,46);T(a,D.peso?(D.peso+' kg'):'',523,948,52);
+    // hoja 2
+    SN(b,D.padresJuntos,[399,87,414,101],[440,87,455,101]);
+    filas(b,D.padres,[129,150,171],[[29,211],[212,326],[328,383],[383,510],[511,569]],['nom','nac','edad','prof','vive']);
+    filas(b,D.conyuge,[228,249,270,292,313,334],[[29,211],[212,282],[283,338],[338,510],[511,569]],['nom','vinc','edad','prof','vive']);
+    SN(b,D.viveConEllos,[130,336,145,350],[175,336,190,350]);
+    filas(b,D.hermanos,[412,433,454,475,497,518,539,560,581,603,629],[[29,282],[283,338],[338,510],[511,569]],['nom','edad','prof','vive']);
+    SN(b,D.declaraAntec,[258,693,273,708],[296,694,311,708]);
+    SN(b,D.declaraProceso,[99,712,114,727],[140,713,155,727]);
+    TC(b,dia,102,925,46);TC(b,mes,188,925,88);T(b,anio,262,925,30);
+    if(firma)ponerImg(b,firma,[400,898,552,936]);
+    TC(b,(D.apellido||'')+', '+(D.nombre||''),475,946,170,8.5);
   }
-  head();
-  let y=42;
-  doc.setFont('times','bold');doc.setFontSize(9.5);
-  function dataLine(lab,val){doc.setFont('times','bold');doc.text(lab,L,y);const lw=doc.getTextWidth(lab+' ');doc.setFont('times','normal');if(val)doc.text(String(val),L+lw+1,y);doc.setDrawColor(0);doc.setLineWidth(0.2);doc.line(L+lw,y+1.2,R,y+1.2);y+=7;}
-  dataLine('LUGAR DE INSCRIPCIÓN:',D.lugarFecha);
-  dataLine('APELLIDOS COMPLETOS:',D.apellido);
-  dataLine('NOMBRES COMPLETOS:',D.nombre);
-  dataLine('DNI:',D.dni);
-  y+=2;
-  doc.setFont('times','italic');doc.setFontSize(8);
-  doc.text('A continuación, lea detalladamente, marque y especifique las enfermedades que usted padece o ha padecido.',L,y);y+=7;
-
-  function checkPair(x,yy,val){
-    doc.setFont('times','bold');doc.setFontSize(8);
-    doc.text('SI',x,yy);doc.rect(x+5,yy-3,3.2,3.2);if(val==='si'){doc.text('X',x+5.5,yy-0.3);}
-    doc.text('NO',x+12,yy);doc.rect(x+18,yy-3,3.2,3.2);if(val==='no'){doc.text('X',x+18.5,yy-0.3);}
+  // ═════════ SOLICITUD DE ANTECEDENTES (2 ejemplares) ═════════
+  async function antecedentes(){
+    var ps=await paginas('sol',[0,1]);
+    ps.forEach(function(pg,i){var dy=i===0?0:-25;
+      T(pg,((D.apellido||'')+', '+(D.nombre||'')).toUpperCase(),262,81,262,9.5,true);
+      T(pg,D.dni,128,101,158,9.5,true);
+      if(firma)ponerImg(pg,firma,[104,283+dy,204,315+dy]);
+      TC(pg,dia,340,376+dy,26);TC(pg,mes,409,376+dy,80);TC(pg,anio,486,376+dy,26);
+    });
   }
-  function ensure(space){if(y+space>284){doc.addPage();head();y=42;}}
-
-  // Secciones A-T
-  doc.setFontSize(8.5);
-  D.med.forEach(m=>{
-    ensure(16);
-    doc.setFont('times','bold');doc.setFontSize(8.5);doc.setTextColor(0);
-    const catL=doc.splitTextToSize(m.cat,W-30);
-    doc.text(catL,L,y);
-    checkPair(R-26,y,m.val);
-    y+=catL.length*4+1;
-    if(m.val==='si'&&m.det){doc.setFont('times','italic');doc.setFontSize(8);doc.setTextColor(60,60,60);const d=doc.splitTextToSize('Especifica: '+m.det,W);doc.text(d,L+2,y);y+=d.length*4;}
-    doc.setDrawColor(210);doc.setLineWidth(0.15);doc.line(L,y,R,y);y+=4;doc.setTextColor(0);
-  });
-
-  // Q) Adicciones
-  ensure(20);doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('Q) ANTECEDENTES DE ADICCIONES',L,y);y+=6;
-  doc.setFontSize(8.5);
-  D.adicciones.forEach(a=>{
-    ensure(7);
-    doc.setFont('times','normal');doc.text(a.n,L+2,y);
-    checkPair(L+70,y,a.val);
-    if(a.det){doc.setFont('times','italic');doc.text('Frec.: '+a.det,L+100,y);}
-    y+=5.5;
-  });
-  if(D.medReprocam){ensure(6);doc.setFont('times','italic');doc.setFontSize(8);doc.text('REPROCAM: '+D.medReprocam,L+2,y);y+=5;}
-  if(D.medDiagnostico||D.medMedico){ensure(6);doc.setFont('times','normal');doc.setFontSize(8);doc.text('Diagnóstico: '+(D.medDiagnostico||'—')+'   Médico: '+(D.medMedico||'—')+'   Mat.: '+(D.medMatricula||'—'),L+2,y);y+=6;}
-
-  // R) Cirugías
-  ensure(14);doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('R) ANTECEDENTES DE CIRUGÍAS',L,y);y+=6;
-  doc.setFontSize(8.5);
-  D.cirugias_list.forEach(c=>{
-    ensure(6.5);
-    doc.setFont('times','normal');doc.text(c.n,L+2,y);
-    checkPair(L+55,y,c.val);
-    if(c.val==='si'&&c.det){doc.setFont('times','italic');doc.text(c.det,L+85,y,{maxWidth:R-L-87});}
-    y+=5.2;
-  });
-
-  // T) Tatuajes
-  ensure(20);doc.setFont('times','bold');doc.setFontSize(9.5);doc.text('T) TATUAJES O PIERCINGS',L,y);
-  checkPair(R-26,y,D.tatuTiene);y+=6;
-  if(D.tatuTiene==='si'&&D.tatuDetalle){doc.setFont('times','italic');doc.setFontSize(8.5);const t=doc.splitTextToSize('Área, tamaño y significado: '+D.tatuDetalle,W);doc.text(t,L+2,y);y+=t.length*4+2;}
-
-  // Declaración jurada médica
-  ensure(34);y+=3;
-  doc.setFont('times','bold');doc.setFontSize(9);doc.setDrawColor(0);doc.setLineWidth(0.3);
-  doc.rect(L,y-4,W,20);
-  doc.text('CARÁCTER DE DECLARACIÓN JURADA:',L+2,y+1);
-  doc.setFont('times','normal');doc.setFontSize(8.3);
-  const dj='Los datos consignados en la presente Declaración Jurada médica son veraces y revisten dicho carácter. Se entiende que cualquier falsedad, omisión o inexactitud en la información será causal de exclusión del proceso, sin perjuicio de las acciones legales que pudieran corresponder. Me notifico de ello.';
-  const djL=doc.splitTextToSize(dj,W-6);doc.text(djL,L+2,y+6);
-  y+=24;
-  // lugar y fecha + firma
-  ensure(34);
-  doc.setFont('times','normal');doc.setFontSize(9.5);
-  doc.text(`LUGAR ${D.ciudad||'________________'}    FECHA ${D.dia||'____'}/${D.mes||'________'}/20${D.anio||'__'}.`,L,y);y+=14;
-  if(D.firmaPost)doc.addImage(D.firmaPost,'PNG',L+18,y-13,50,13);
-  doc.text('FIRMA: ',L,y);doc.line(L+15,y,L+90,y);y+=7;
-  doc.text('APELLIDO Y NOMBRE: ',L,y);doc.setFont('times','bold');doc.text((D.apellido+' '+D.nombre).trim(),L+38,y);doc.setFont('times','normal');doc.line(L+38,y+1,R,y+1);y+=7;
-  doc.text('DOMICILIO REAL: ',L,y);doc.text(D.domicilio||'',L+32,y);doc.line(L+32,y+1,R,y+1);y+=7;
-  doc.text('CORREO ELECTRÓNICO: ',L,y);doc.text(D.email||'',L+42,y);doc.line(L+42,y+1,R,y+1);y+=7;
-  doc.text('TELÉFONO DE CONTACTO: ',L,y);doc.text(D.tel||'',L+45,y);doc.line(L+45,y+1,R,y+1);
+  // ═════════ ACTA DE DECLARACIÓN JURADA MÉDICA (4 hojas) ═════════
+  async function medica(){
+    var ps=await paginas('dj',[0,1,2,3]),p1=ps[0],p2=ps[1],p3=ps[2],p4=ps[3];
+    ponerEscudo(p1,[80,3,138,57]);
+    var M={};(D.med||[]).forEach(function(m){M[m.k]=m;});
+    function linea(pg,k,lines){var m=M[k];if(!m)return;var s=sn(m.val);var t=s==='si'?('SÍ'+(m.det?' — '+m.det:'')):(s==='no'?'NO':'');W(pg,t,lines);}
+    T(p1,D.lugarFecha||D.localidad,198,154,344);T(p1,D.apellido,204,172,338);T(p1,D.nombre,198,191,344);T(p1,D.dni,110,209,432);
+    linea(p1,'A1',[[112,361,450]]);linea(p1,'A2',[[112,491,450]]);
+    if(M.A3){SN(p1,M.A3.val,[462,503,471,515],[499,503,513,515],O);T(p1,sn(M.A3.val)==='si'?M.A3.det:'',330,544,215);}
+    linea(p1,'B',[[112,680,454]]);linea(p1,'C',[[112,843,454]]);linea(p1,'D',[[112,953,454]]);
+    linea(p2,'E',[[112,123,454]]);linea(p2,'F',[[112,216,454]]);
+    linea(p2,'G',[[325,267,242]]);
+    if(M.G2){SN(p2,M.G2.val,[251,292,259,304],[279,292,292,304],O);T(p2,sn(M.G2.val)==='si'?M.G2.det:'',358,301,208);}
+    linea(p2,'H',[[112,411,452]]);linea(p2,'I',[[112,523,454]]);
+    if(M.J){var js=sn(M.J.val);TC(p2,D.medJEmb,498,575,30,8);T(p2,D.medJParto,244,594,140,8);
+      var jt=js==='si'?('SÍ'+(M.J.det?' — '+M.J.det:'')+(D.medJComp?' — Complicaciones: '+D.medJComp:'')):(js==='no'?'NO':'');W(p2,jt,[[112,615,452],[112,636,452]]);}
+    linea(p2,'K',[[112,731,452]]);linea(p2,'L',[[112,867,452]]);linea(p2,'M',[[113,962,452]]);
+    linea(p3,'N',[[112,108,454]]);linea(p3,'O',[[112,198,456]]);linea(p3,'P',[[112,273,448]]);
+    var adT=[330,346,363,379,395,411,428,444];
+    (D.adicciones||[]).slice(0,8).forEach(function(a,i){var t=adT[i];SN(p3,a.val,[313,t,323,t+12],[331,t,346,t+12],O);if(sn(a.val)==='si')T(p3,a.det,462,t+9,86,8);});
+    T(p3,D.medReprocam,112,501,452,8.5);T(p3,D.medDiagnostico,162,517,400,8.5);T(p3,D.medMedico,144,533,248,8.5);T(p3,D.medMatricula,450,533,112,8.5);
+    var ciT=[573,590,606,622,638,654,671,687,703,719,735,752,768,784];
+    (D.cirugias_list||[]).slice(0,14).forEach(function(c,i){var t=ciT[i];SN(p3,c.val,[223,t,232,t+12],[241,t,256,t+12],O);if(sn(c.val)==='si')T(p3,c.det,366,t+9,198,8);});
+    linea(p3,'S',[[112,904,456],[112,921,456],[112,937,456],[112,953,454]]);
+    var tt=sn(D.tatuTiene);W(p4,tt==='si'?('SÍ — '+(D.tatuDetalle||'')):(tt==='no'?'NO':''),[[66,334,500],[66,348,500],[66,362,500]]);
+    T(p4,D.ciudad||D.localidad,124,448,242);
+    var mesN={enero:'01',febrero:'02',marzo:'03',abril:'04',mayo:'05',junio:'06',julio:'07',agosto:'08',septiembre:'09',setiembre:'09',octubre:'10',noviembre:'11',diciembre:'12'}[String(mes).toLowerCase()]||mes;
+    TC(p4,dia,430,448,24);TC(p4,mesN,469,448,24);TC(p4,String(D.anio||'').length===4?D.anio:'20'+anio,509,448,26,8.5);
+    if(firma)ponerImg(p4,firma,[236,470,380,496],'izq');
+    T(p4,(D.apellido||'')+', '+(D.nombre||''),307,509,218,9);T(p4,D.domicilio,283,526,242,8.5);T(p4,D.email,321,542,204,8.5);T(p4,D.tel,331,558,194,9);
+  }
+  if(tipo==='ficha')await ficha();
+  else if(tipo==='antecedentes')await antecedentes();
+  else if(tipo==='medica')await medica();
+  else{await ficha();await antecedentes();if(D.med&&D.med.length)await medica();}
+  return await out.save();
 }
-
+function plDescargar(bytes,nombre){var b=new Blob([bytes],{type:'application/pdf'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);}
+function plAbrir(bytes){var b=new Blob([bytes],{type:'application/pdf'});var u=URL.createObjectURL(b);var w=window.open(u,'_blank');if(!w)plDescargar(bytes,'planilla.pdf');}
 
 /* puente: usar DATA global como D */
-function genPDF(tipo){
-  if(!DATA){toast('Primero confirmá la preinscripción',true);return;}
-  window.D=DATA; // el motor usa la variable D
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4'});
-  if(tipo==='ficha'){buildFicha(doc);doc.addPage();buildFicha2(doc);}
-  else if(tipo==='antecedentes'){buildAntec(doc);}
-  else if(tipo==='medica'){buildMedica(doc);}
-  else{buildFicha(doc);doc.addPage();buildFicha2(doc);doc.addPage();buildAntec(doc);doc.addPage();buildMedica(doc);}
-  doc.save(`${DATA.apellido}_${DATA.dni}_${tipo}.pdf`.replace(/\s+/g,''));
-  toast('PDF descargado');
+async function genPDF(tipo){
+  if(!DATA){toast('Primero confirmá la inscripción',true);return;}
+  toast('Preparando planillas…');
+  try{const b=await armarPlanillas(tipo,DATA);plDescargar(b,`${DATA.apellido}_${DATA.dni}_${tipo}.pdf`.replace(/\s+/g,''));toast('PDF descargado');}
+  catch(e){console.error(e);toast('No se pudo generar el PDF. Revisá tu conexión e intentá de nuevo.',true);}
 }
 
 let tT;

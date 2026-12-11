@@ -1,5 +1,5 @@
-// INGRESO · Policía del Neuquén — v1.0.0
-const CACHE='ingreso-v1.0.0';
+// INGRESO · Policía del Neuquén — v1.1.0
+const CACHE='ingreso-v1.1.0';
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
